@@ -9,7 +9,7 @@
 peerly-ar/
 ├─ index.html              체험 페이지 (한 파일)
 ├─ models/
-│  └─ peerly-cart.glb      트롤리 포함 — 아스 v3, 3.87 MB (본체 단독은 원장님 결정으로 제외: 본체만 따로 두는 경우가 없음)
+│  └─ peerly-cart.glb      트롤리 포함 — 아스 v3.1(외장 색을 차갑게 조정), 3.87 MB (본체 단독은 원장님 결정으로 제외: 본체만 따로 두는 경우가 없음)
 ├─ vendor/
 │  ├─ model-viewer.min.js  Google model-viewer 4.4.0 (three.js 포함 번들)
 │  └─ qrcode.js            QR 생성 (PC 화면에 휴대폰용 QR 표시)
@@ -86,6 +86,8 @@ const MODELS = {
 | 3D 회전·확대, 모델 전환 | 정상 ✅ | 헤드리스 Chrome (모바일 390px · PC 1280px) 렌더 |
 | 안드로이드 AR 버튼 | 표시됨, Scene Viewer 주소에 `resizable=false` 확인 ✅ | 안드로이드 Chrome 사용자 에이전트 흉내 |
 | AR 미지원 환경 | 버튼 숨김 + 안내 문구 + 3D·치수표 유지 ✅ | PC 브라우저 |
+
+### 아스 v3.1 (2026-12-12): 외장 Pearl 색만 따뜻한 톤(0.930, 0.909, 0.910) → 차가운 톤(0.867, 0.921, 0.971)으로 변경. 외곽 450 × 552 × 1,101.5 mm, 좌표·원점 v3와 동일, 검사기 오류 0
 
 ### 아스 v3 모델 검산 (2026-12-12)
 | 항목 | peerly-cart.glb | peerly-body.glb |
