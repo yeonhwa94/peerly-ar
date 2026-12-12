@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AR 점검 (안드로이드)</title>
+<style>
+body{margin:0;background:#12224A;color:#f4efe2;font:16px/1.5 system-ui,sans-serif;padding:20px}
+h1{font-size:24px;margin:0 0 6px}p{color:#c9d1e4;margin:0 0 18px}
+a{display:block;background:#f4efe2;color:#12224A;text-decoration:none;border-radius:14px;padding:16px;margin:0 0 12px;font-weight:700}
+a small{display:block;font-weight:400;color:#5b6479}
+#r{background:#C8B27C;color:#12224A;border-radius:14px;padding:14px;margin-bottom:18px;display:none;font-weight:700}
+</style></head><body>
+<h1>AR 점검</h1>
+<p>위에서부터 하나씩 눌러 보고, 각각 어떻게 됐는지 알려 주세요. 실패하면 이 화면으로 돌아오면서 노란 칸에 표시돼요.</p>
+<div id="r"></div>
+<div id="list"></div>
+<script>
+{
+  const base = location.href.split('#')[0].split('?')[0].replace(/test\.html$/, '');
+  const tests = [
+    ['A', '구글 샘플 모델 AR', '휴대폰 자체가 구글 AR을 여는지 확인', 'https://modelviewer.dev/shared-assets/models/Astronaut.glb', 'ar_preferred'],
+    ['B', '우리 모델 3D만 보기', '구글 화면이 우리 파일을 읽는지 확인', base + 'models/peerly-cart.glb', '3d_only'],
+    ['C', '우리 모델 AR (지금 버전)', '본 페이지 버튼과 같은 방식', base + 'models/peerly-cart.glb', 'ar_preferred'],
+    ['D', '우리 모델 AR (호환 버전)', '광택 코팅 제거, 텍스처 크기 조정', base + 'models/peerly-cart-safe.glb', 'ar_preferred']
+  ];
+  const link = (id, file, mode) => 'intent://arvr.google.com/scene-viewer/1.2?file=' + encodeURIComponent(file) +
+    '&mode=' + mode + '&resizable=false&disable_occlusion=true#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=' +
+    encodeURIComponent(base + 'test.html#fail-' + id) + ';end;';
+  const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  document.getElementById('list').innerHTML = tests.map(t =>
+    `<a href="${esc(link(t[0], t[3], t[4]))}">${t[0]}. ${esc(t[1])}<small>${esc(t[2])}</small></a>`).join('');
+  const m = location.hash.match(/^#fail-([A-D])$/);
+  if (m) { const r = document.getElementById('r'); r.textContent = m[1] + '번이 열리지 않고 돌아왔어요.'; r.style.display = 'block'; }
+}
+</script>
+</body></html>
