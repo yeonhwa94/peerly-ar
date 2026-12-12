@@ -40,10 +40,7 @@ header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:spac
 .stage{position:relative;height:min(68vh,620px);min-height:380px;border-radius:20px;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#2a3d6e 0%,#12224A 70%)}
 model-viewer{width:100%;height:100%;--poster-color:transparent;--progress-bar-color:var(--gold)}
 .arbtn{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:var(--gold);color:var(--navy);border:0;border-radius:99px;padding:14px 26px;font-weight:700;font-size:17px;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap;min-height:48px}
-.seg{position:absolute;top:14px;left:14px;display:flex;background:rgba(10,20,46,.7);border-radius:99px;padding:4px;backdrop-filter:blur(6px)}
-.seg button{border:0;background:transparent;color:#dfe5f3;padding:8px 14px;border-radius:99px;font-size:14px;min-height:40px}
-.seg button[aria-pressed=true]{background:#f4efe2;color:var(--navy);font-weight:700}
-.dimchip{position:absolute;top:14px;right:14px;background:rgba(10,20,46,.7);color:#f4efe2;border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.4;text-align:right}
+.dimchip{position:absolute;top:14px;left:14px;background:rgba(10,20,46,.7);color:#f4efe2;border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.4;text-align:right}
 .dimchip b{color:var(--gold);font-weight:700;font-size:15px}
 .prompt{position:absolute;inset:auto 0 90px;text-align:center;font-size:15px;color:#fff;text-shadow:0 1px 4px #000;display:none}
 model-viewer[ar-status="session-started"] .prompt{display:block;animation:fadeout .6s ease 7s forwards}
@@ -72,10 +69,6 @@ model-viewer[ar-status="session-started"] .prompt{display:block;animation:fadeou
       <button slot="ar-button" class="arbtn" id="arbtn">우리 한의원에 놓아보기</button>
       <div class="prompt">바닥을 천천히 비춰 주세요. 놓은 뒤 한 손가락으로 옮기고, 두 손가락으로 돌릴 수 있어요.</div>
     </model-viewer>
-    <div class="seg" role="group" aria-label="모델 선택">
-      <button id="m-cart" aria-pressed="true">트롤리 포함</button>
-      <button id="m-body" aria-pressed="false">본체만</button>
-    </div>
     <div class="dimchip" id="dimchip" aria-live="polite">불러오는 중…</div>
   </div>
   <div class="copy">
@@ -139,8 +132,7 @@ footer p{margin:4px 0}
   // 최종 GLB가 오면 models/ 폴더에 같은 파일명으로 덮어쓰면 됩니다.
   // USDZ를 새로 만들지 못했다면 usdz 값을 '' 로 두세요. (아이폰에서 GLB를 자동 변환해 띄움)
   const MODELS = {
-    cart: { glb: 'models/peerly-cart.glb', usdz: '', alt: 'EM PEER:LY 트롤리 포함 3D 모형' },
-    body: { glb: 'models/peerly-body.glb', usdz: '', alt: 'EM PEER:LY 본체 3D 모형' }
+    cart: { glb: 'models/peerly-cart.glb', usdz: '', alt: 'EM PEER:LY 트롤리 포함 3D 모형' }
   };
 
   const SPEC = [
@@ -161,20 +153,16 @@ footer p{margin:4px 0}
   const mv = document.getElementById('mv');
   const chip = document.getElementById('dimchip');
   const notice = document.getElementById('notice');
-  const btns = { cart: document.getElementById('m-cart'), body: document.getElementById('m-body') };
 
   function pick(key) {
     const m = MODELS[key];
     if (window.INLINE_GLB) m.usdz = '';
-    for (const k in btns) btns[k].setAttribute('aria-pressed', String(k === key));
     if (m.usdz) mv.setAttribute('ios-src', m.usdz); else mv.removeAttribute('ios-src');
     mv.setAttribute('alt', m.alt);
     // 미리보기용 빌드에서는 GLB가 페이지 안에 들어 있음 (일반 배포본에서는 무시됨)
     mv.setAttribute('src', (window.INLINE_GLB && window.INLINE_GLB[key]) || m.glb);
     chip.textContent = '불러오는 중…';
   }
-  btns.cart.addEventListener('click', () => pick('cart'));
-  btns.body.addEventListener('click', () => pick('body'));
 
   const mm = v => (Math.round(v * 10000) / 10).toLocaleString('ko-KR');
   mv.addEventListener('load', () => {

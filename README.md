@@ -9,8 +9,7 @@
 peerly-ar/
 ├─ index.html              체험 페이지 (한 파일)
 ├─ models/
-│  ├─ peerly-cart.glb      트롤리 포함 (기본) — 아스 v3, 3.87 MB
-│  └─ peerly-body.glb      본체 단독 — 아스 v3, 1.19 MB
+│  └─ peerly-cart.glb      트롤리 포함 — 아스 v3, 3.87 MB (본체 단독은 원장님 결정으로 제외: 본체만 따로 두는 경우가 없음)
 ├─ vendor/
 │  ├─ model-viewer.min.js  Google model-viewer 4.4.0 (three.js 포함 번들)
 │  └─ qrcode.js            QR 생성 (PC 화면에 휴대폰용 QR 표시)
@@ -49,7 +48,7 @@ python3 -m http.server 8000
 
 ## 3. 모델 교체 위치
 
-1. 아스의 최종 파일을 **같은 파일명**으로 `models/`에 덮어씁니다: `peerly-cart.glb`, `peerly-body.glb`
+1. 아스의 최종 파일을 **같은 파일명**으로 `models/`에 덮어씁니다: `peerly-cart.glb`
 2. 아이폰용 USDZ
    - 새 USDZ가 있으면 같은 이름으로 덮어쓰기 (`peerly-cart.usdz`, `peerly-body.usdz`). 무료 변환: Blender에서 USD로 내보낸 뒤 Apple Reality Converter(맥)로 USDZ 저장.
    - 새 USDZ를 못 만들었으면 **옛 USDZ를 그대로 두면 안 됩니다** (아이폰에서 임시 모형이 뜸). `index.html` 안의 `MODELS` 설정에서 `usdz: ''`로 바꾸세요. 그러면 model-viewer가 GLB를 아이폰에서 자동 변환해 띄웁니다.
