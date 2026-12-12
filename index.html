@@ -66,7 +66,7 @@ model-viewer[ar-status="session-started"] .prompt{display:block;animation:fadeou
   <div class="stage">
     <model-viewer id="mv"
       alt="EM PEER:LY 트롤리 포함 3D 모형"
-      ar ar-modes="scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
+      ar ar-modes="scene-viewer webxr quick-look" ar-scale="fixed" ar-placement="floor"
       camera-controls touch-action="pan-y" interaction-prompt="auto"
       camera-orbit="30deg 72deg auto" shadow-intensity="1" shadow-softness=".8"
       environment-image="neutral" exposure="1.05" min-camera-orbit="auto auto 0.6m">
@@ -190,8 +190,21 @@ footer p{margin:4px 0}
     else if (!window.isSecureContext) say('AR은 https 주소에서만 켜집니다. 3D 회전과 치수표로 확인해 주세요.');
     else say('이 기기·브라우저에서는 AR을 쓸 수 없습니다. 안드로이드는 Chrome, 아이폰은 Safari로 열어 주세요. 3D 회전과 치수표는 그대로 볼 수 있어요.');
   }
+  // 안드로이드: 구글 AR(Scene Viewer)이 안 열리는 폰이면 브라우저 AR(WebXR)로 자동 전환하고 기억해 둠
+  const FALLBACK_KEY = 'peerly-ar-webxr';
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const useWebXR = () => mv.setAttribute('ar-modes', 'webxr quick-look');
+  try { if (isAndroid && localStorage.getItem(FALLBACK_KEY) === '1') useWebXR(); } catch (e) {}
+  // model-viewer는 구글 AR이 실패하면 이 주소 조각을 붙여 돌아오고, 다음 방식(webxr)으로 넘어감
+  let switchedAt = 0;
+  window.addEventListener('hashchange', () => {
+    if (location.hash !== '#model-viewer-no-ar-fallback') return;
+    useWebXR(); switchedAt = Date.now();
+    try { localStorage.setItem(FALLBACK_KEY, '1'); } catch (err) {}
+    say('이 휴대폰에서는 구글 AR 화면이 열리지 않아 브라우저 AR로 바꿨어요. "우리 한의원에 놓아보기"를 한 번 더 눌러 주세요. 바닥을 천천히 충분히 비춘 뒤, 장비를 손가락으로 끌어 옮기면 돼요.');
+  });
   mv.addEventListener('ar-status', e => {
-    if (e.detail.status === 'failed') say('AR을 시작하지 못했습니다. 밝은 곳에서 무늬가 있는 바닥을 비추고 다시 눌러 주세요.');
+    if (e.detail.status === 'failed' && Date.now() - switchedAt > 5000) say('AR을 시작하지 못했습니다. 밝은 곳에서 무늬가 있는 바닥을 비추고 다시 눌러 주세요.');
   });
   pick('cart');
   // 삼성 인터넷·카카오톡·네이버 등 앱 안 브라우저에서는 구글 AR이 열리지 않음 → Chrome(안드로이드)/Safari(아이폰)로 넘기기
