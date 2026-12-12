@@ -96,8 +96,11 @@ export async function start(glbUrl, ui) {
   const say = t => { ui.status.textContent = t; };
   say('휴대폰을 1~2 m 앞 바닥으로 향하고 천천히 좌우로 움직여 주세요.');
 
+  let foundAt = 0;            // 바닥을 처음 찾은 시각 (추적이 안정되기 전 배치를 막아 크기 오차를 줄임)
+  const READY_MS = 2500;
   const place = () => {
     if (!reticle.visible) return;
+    if (performance.now() - foundAt < READY_MS) { say('바닥을 더 정확히 재는 중이에요. 휴대폰을 천천히 좌우로 조금 더 움직여 주세요.'); return; }
     const p = new THREE.Vector3().setFromMatrixPosition(reticle.matrix);
     holder.position.copy(p);
     // 장비 정면(+Z)이 사용자를 보도록
@@ -131,7 +134,7 @@ export async function start(glbUrl, ui) {
   ui.btnClose.addEventListener('click', onClose);
   ui.btnPlace.hidden = true; ui.btnLeft.hidden = ui.btnRight.hidden = true;
 
-  let lostFrames = 0;
+  let lostFrames = 0, readySaid = false;
   renderer.setAnimationLoop((t, frame) => {
     if (frame && placing) {
       const hits = frame.getHitTestResults(hitSource);
@@ -141,7 +144,8 @@ export async function start(glbUrl, ui) {
         reticle.matrix.fromArray(pose.transform.matrix);
         reticle.visible = true;
         lostFrames = 0;
-        if (!found) { found = true; say('금색 동그라미가 놓고 싶은 자리에 오면 화면을 눌러 주세요.'); }
+        if (!found) { found = true; foundAt = performance.now(); say('바닥을 재는 중이에요. 천천히 좌우로 조금 더 움직여 주세요.'); }
+        else if (foundAt && performance.now() - foundAt > READY_MS && !readySaid) { readySaid = true; say('준비됐어요. 금색 동그라미를 놓고 싶은 자리에 맞추고 화면을 눌러 주세요.'); }
       } else if (++lostFrames > 30) {
         reticle.visible = false;
       }
