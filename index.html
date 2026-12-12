@@ -54,6 +54,8 @@ model-viewer[ar-status="session-started"] .prompt{display:block;animation:fadeou
 .openchrome{display:none;margin:0;grid-column:1/-1;background:#C8B27C;color:#12224A;border-radius:14px;padding:14px 16px;font-size:15px;font-weight:700;text-decoration:none}
 .openchrome.show{display:block}
 .openchrome small{display:block;font-weight:400}
+.alt{display:none;margin-top:12px;background:transparent;border:1px solid rgba(200,178,124,.6);color:#f1e8d0;border-radius:99px;padding:10px 16px;font-size:14px;min-height:44px}
+.alt.show{display:inline-block}
 .qr{margin-top:16px;display:none;gap:14px;align-items:center;background:#f4efe2;color:var(--navy);border-radius:16px;padding:12px;max-width:360px}
 .qr.show{display:flex}
 .qr div{flex:none;width:112px;height:112px}.qr svg{width:100%;height:100%;display:block}
@@ -81,6 +83,7 @@ model-viewer[ar-status="session-started"] .prompt{display:block;animation:fadeou
       <li><span>3</span>벽과의 거리는 바퀴가 아니라 뒤로 나온 거치대와 케이블 여유까지 보고 판단하세요.</li>
     </ol>
     <div class="notice" id="notice"></div>
+    <button class="alt" id="altar" type="button">AR 화면이 바로 꺼지나요? 브라우저 AR로 열기</button>
     <div class="qr" id="qr"><div id="qrimg"></div><p><b>휴대폰으로 스캔</b><br>카메라로 비추면 이 체험이 휴대폰에서 열립니다.</p></div>
   </div>
 </div></section>
@@ -144,11 +147,27 @@ footer p{margin:4px 0}
   try { if (isAndroid && localStorage.getItem(FALLBACK_KEY) === '1') useWebXR(); } catch (e) {}
   // model-viewer는 구글 AR이 실패하면 이 주소 조각을 붙여 돌아오고, 다음 방식(webxr)으로 넘어감
   let switchedAt = 0;
-  window.addEventListener('hashchange', () => {
-    if (location.hash !== '#model-viewer-no-ar-fallback') return;
+  const altBtn = document.getElementById('altar');
+  const switchToWebXR = (msg) => {
     useWebXR(); switchedAt = Date.now();
     try { localStorage.setItem(FALLBACK_KEY, '1'); } catch (err) {}
-    say('이 휴대폰에서는 구글 AR 화면이 열리지 않아 브라우저 AR로 바꿨어요. "우리 한의원에 놓아보기"를 한 번 더 눌러 주세요. 바닥을 천천히 충분히 비춘 뒤, 장비를 손가락으로 끌어 옮기면 돼요.');
+    altBtn.classList.remove('show');
+    say(msg);
+  };
+  const SWITCH_MSG = '브라우저 AR로 바꿨어요. "우리 한의원에 놓아보기"를 한 번 더 눌러 주세요. 바닥을 천천히 충분히 비춘 뒤, 장비를 손가락으로 끌어 옮기면 돼요.';
+  if (isAndroid && mv.getAttribute('ar-modes').startsWith('scene-viewer')) altBtn.classList.add('show');
+  altBtn.addEventListener('click', () => switchToWebXR(SWITCH_MSG));
+  // 구글 AR이 열렸다가 3초 안에 바로 꺼지고 돌아오면 실패로 보고 전환
+  let leftAt = 0;
+  document.getElementById('arbtn').addEventListener('click', () => { leftAt = 0; window.__svTap = Date.now(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!isAndroid || !mv.getAttribute('ar-modes').startsWith('scene-viewer')) return;
+    if (document.hidden) { if (window.__svTap && Date.now() - window.__svTap < 3000) leftAt = Date.now(); }
+    else if (leftAt && Date.now() - leftAt < 3500) { leftAt = 0; switchToWebXR('구글 AR 화면이 바로 꺼져서 ' + SWITCH_MSG); }
+  });
+  window.addEventListener('hashchange', () => {
+    if (location.hash !== '#model-viewer-no-ar-fallback') return;
+    switchToWebXR('구글 AR 화면이 열리지 않아 ' + SWITCH_MSG);
   });
   mv.addEventListener('ar-status', e => {
     if (e.detail.status === 'failed' && Date.now() - switchedAt > 5000) say('AR을 시작하지 못했습니다. 밝은 곳에서 무늬가 있는 바닥을 비추고 다시 눌러 주세요.');
