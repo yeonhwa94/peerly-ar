@@ -71,8 +71,8 @@ const MODELS = {
 | three.js + WebXR 직접 구현 | 아이폰 Safari가 WebXR AR을 지원하지 않아 결국 Quick Look을 따로 붙여야 함. 시연 일정상 불리. |
 | 8th Wall 등 상용 WebAR | 유료·계정 필요. 사전 보고 대상이라 제외. |
 
-적용 설정: `ar-modes="scene-viewer webxr quick-look"` + 자동 전환, `ar-scale="fixed"`, `ar-placement="floor"`.
-- 안드로이드: Google Scene Viewer(구글 앱의 AR 화면)를 먼저 씀. 2026-12-12 갤럭시 실기기에서 WebXR(페이지 안 AR)로는 바닥에 놓을 때 모델이 금방 사라지는 현상이 있어 순서를 바꿈. 은아 갤럭시는 Chrome에서도 Scene Viewer가 튕김(구글 샘플 모델도 동일 → 기기·구글 앱 쪽 문제). 그래서 Scene Viewer가 실패하면 브라우저 AR(WebXR)로 자동 전환하고, 그 휴대폰에서는 다음부터 바로 WebXR로 열리게 기억함(localStorage `peerly-ar-webxr`). 주소에 `resizable=false`가 붙어 크기 확대·축소가 막힘.
+적용 설정: `ar-modes="webxr scene-viewer quick-look"`, `ar-scale="fixed"`, `ar-placement="floor"`.
+- 안드로이드: 2026-12-12 갤럭시 두 대(5년 된 폰, 2년 된 폰) 모두 Scene Viewer가 튕겨서 **브라우저 AR(WebXR)을 먼저** 쓰도록 최종 변경. WebXR이 안 되는 폰만 Scene Viewer로 넘어감. (이전 기록:) Google Scene Viewer(구글 앱의 AR 화면)를 먼저 씀. 2026-12-12 갤럭시 실기기에서 WebXR(페이지 안 AR)로는 바닥에 놓을 때 모델이 금방 사라지는 현상이 있어 순서를 바꿈. 은아 갤럭시는 Chrome에서도 Scene Viewer가 튕김(구글 샘플 모델도 동일 → 기기·구글 앱 쪽 문제). 그래서 Scene Viewer가 실패하면 브라우저 AR(WebXR)로 자동 전환하고, 그 휴대폰에서는 다음부터 바로 WebXR로 열리게 기억함(localStorage `peerly-ar-webxr`). 주소에 `resizable=false`가 붙어 크기 확대·축소가 막힘.
 - 아이폰 Safari: Quick Look으로 열림. `allowsContentScaling=0`이 붙어 크기 고정.
 
 ## 5. 테스트 결과 (2026-12-12)
