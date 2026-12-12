@@ -71,9 +71,16 @@ const MODELS = {
 | three.js + WebXR 직접 구현 | 아이폰 Safari가 WebXR AR을 지원하지 않아 결국 Quick Look을 따로 붙여야 함. 시연 일정상 불리. |
 | 8th Wall 등 상용 WebAR | 유료·계정 필요. 사전 보고 대상이라 제외. |
 
-적용 설정: `ar-modes="webxr scene-viewer quick-look"`, `ar-scale="fixed"`, `ar-placement="floor"`.
+적용 설정: `ar-modes="webxr scene-viewer quick-look"` + **안드로이드는 자체 '탭해서 놓기' AR(`ar.js`)**, `ar-scale="fixed"`, `ar-placement="floor"`.
 - 안드로이드: 2026-12-12 갤럭시 두 대(5년 된 폰, 2년 된 폰) 모두 Scene Viewer가 튕겨서 **브라우저 AR(WebXR)을 먼저** 쓰도록 최종 변경. WebXR이 안 되는 폰만 Scene Viewer로 넘어감. (이전 기록:) Google Scene Viewer(구글 앱의 AR 화면)를 먼저 씀. 2026-12-12 갤럭시 실기기에서 WebXR(페이지 안 AR)로는 바닥에 놓을 때 모델이 금방 사라지는 현상이 있어 순서를 바꿈. 은아 갤럭시는 Chrome에서도 Scene Viewer가 튕김(구글 샘플 모델도 동일 → 기기·구글 앱 쪽 문제). 그래서 Scene Viewer가 실패하면 브라우저 AR(WebXR)로 자동 전환하고, 그 휴대폰에서는 다음부터 바로 WebXR로 열리게 기억함(localStorage `peerly-ar-webxr`). 주소에 `resizable=false`가 붙어 크기 확대·축소가 막힘.
 - 아이폰 Safari: Quick Look으로 열림. `allowsContentScaling=0`이 붙어 크기 고정.
+
+## 4-1. 안드로이드 '탭해서 놓기' AR (ar.js)
+- 갤럭시에서 model-viewer 기본 WebXR은 장비를 끌어서 옮기기가 어려워, three.js 공식 예제(webxr_ar_hittest) 방식으로 따로 만듦.
+- 바닥에 금색 동그라미가 뜨고, 원하는 자리에서 화면을 누르면 그 자리에 놓임. '다시 놓기', ⟲ ⟳(15°) 버튼, ✕ 닫기.
+- 페이지가 열릴 때 모델을 미리 불러 둬서 버튼을 누르면 바로 카메라가 켜짐. 실패하면 model-viewer 기본 AR로 자동 전환.
+- 사용: three.js 0.183.2 (MIT, `vendor/three/`), GLTFLoader·RoomEnvironment·BufferGeometryUtils·SkeletonUtils(three.js examples, MIT).
+- 모델 교체 시 `models/peerly-cart.glb`만 바꾸면 ar.js도 같은 파일을 씀.
 
 ## 5. 테스트 결과 (2026-12-12)
 
@@ -104,7 +111,8 @@ const MODELS = {
 - 아이폰용 USDZ는 현재 비워 두었습니다(`usdz: ''`). model-viewer가 GLB를 아이폰에서 자동 변환합니다. 실기기에서 재질이 어색하면 Reality Converter로 USDZ를 따로 만들어 넣습니다.
 
 ### 미시험 (실기기에서 꼭 확인)
-- [ ] **안드로이드 실기기 (Scene Viewer)**: 갤럭시에서 WebXR은 접지는 됐지만 자주 사라지고 이동이 어려워 제외함. Scene Viewer 방식으로 재시험 필요
+- [ ] **안드로이드 실기기 '탭해서 놓기' AR**: 금색 동그라미 표시, 탭 배치, 다시 놓기, 회전 버튼 확인 필요 (헤드리스 Chrome에서 장면 구성·렌더·세션 요청·실패 시 전환까지 확인)
+- [ ] **(이전) 안드로이드 실기기 (Scene Viewer)**: 갤럭시에서 WebXR은 접지는 됐지만 자주 사라지고 이동이 어려워 제외함. Scene Viewer 방식으로 재시험 필요
 - [x] **아이폰 실기기** (2026-12-12, 원장님 폰): Quick Look으로 안정적으로 배치·이동 확인. USDZ는 model-viewer 자동 변환 사용
 - [x] 갤럭시 기본 카메라 QR → **삼성 인터넷**으로 열리면 구글 AR(Scene Viewer)이 튕김 확인 (구글 샘플 모델도 동일). 삼성 인터넷·카카오톡·네이버·인스타 앱 안 브라우저에서는 상단에 'Chrome으로 열기' 버튼이 자동으로 뜨게 함
 - [ ] 'Chrome으로 열기' 버튼으로 넘어간 뒤 Chrome에서 AR 동작 확인

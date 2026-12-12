@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EM PEER:LY 우리 한의원에 놓아보기</title>
 <meta name="claude:search" content="EM PEER:LY 의료미용 장비를 스마트폰에서 360도로 돌려 보고, AR로 진료실 바닥에 실제 크기로 놓아보는 웹 체험 페이지입니다. 트롤리를 포함한 장비 하나를 보여 줍니다. 딥네이비와 샴페인골드 색의 제품 뷰어로, 가상 배치·AR 쇼룸과 비슷합니다.">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -90,6 +91,27 @@ model-viewer[ar-status="session-started"] .prompt{display:block;animation:fadeou
 
 
 <style>
+.xr-canvas{display:none}
+#xro{display:none;position:fixed;inset:0;font-family:"Noto Sans KR",system-ui,sans-serif;color:#fff;pointer-events:none}
+#xro.on{display:block}
+#xro .top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:calc(env(safe-area-inset-top) + 14px) 14px 0}
+#xro .msg{background:rgba(10,20,46,.78);border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.45;max-width:78%}
+#xro .bar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 24px);display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 14px}
+#xro button{pointer-events:auto;border:0;border-radius:99px;min-height:48px;padding:0 18px;font:inherit;font-size:16px;font-weight:700;background:#f4efe2;color:#12224A;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#xro button.round{width:52px;padding:0;font-size:22px}
+#xro button.close{background:rgba(10,20,46,.78);color:#fff;width:48px;padding:0;font-size:20px}
+#xro button[hidden]{display:none}
+</style>
+<div id="xro" aria-live="polite">
+  <div class="top"><div class="msg" id="xmsg"></div><button class="close" id="xclose" aria-label="AR 닫기">✕</button></div>
+  <div class="bar">
+    <button class="round" id="xleft" aria-label="왼쪽으로 돌리기" hidden>⟲</button>
+    <button id="xplace" hidden>다시 놓기</button>
+    <button class="round" id="xright" aria-label="오른쪽으로 돌리기" hidden>⟳</button>
+  </div>
+</div>
+
+<style>
 footer{padding:8px 0 32px;background:var(--navy);color:#8f9ab3;font-size:13px}
 footer p{margin:4px 0}
 </style>
@@ -99,6 +121,30 @@ footer p{margin:4px 0}
 
 <script src="vendor/qrcode.js"></script>
 <script type="module" src="vendor/model-viewer.min.js"></script>
+<script type="module">
+  // 안드로이드: 탭해서 놓는 자체 AR 사용 (지원 안 되면 model-viewer 기본 방식으로)
+  import { isSupported, start, build } from './ar.js';
+  const mv = document.getElementById('mv');
+  const btn = document.getElementById('arbtn');
+  if (/Android/i.test(navigator.userAgent) && await isSupported()) {
+    const ui = {
+      overlay: document.getElementById('xro'), status: document.getElementById('xmsg'),
+      btnPlace: document.getElementById('xplace'), btnLeft: document.getElementById('xleft'),
+      btnRight: document.getElementById('xright'), btnClose: document.getElementById('xclose')
+    };
+    const glb = () => new URL(mv.getAttribute('src'), location.href).href;
+    build(glb()).catch(err => console.warn('AR prebuild failed', err)); // 버튼 누르기 전에 미리 준비 (누른 직후 바로 카메라가 켜지게)
+    let busy = false;
+    btn.addEventListener('click', async e => {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      if (busy) return; busy = true;
+      const old = btn.textContent; btn.textContent = '준비 중…';
+      try { const done = start(glb(), ui); await done; }
+      catch (err) { console.warn('custom AR failed, falling back', err); btn.textContent = old; mv.activateAR(); }
+      finally { busy = false; btn.textContent = old; }
+    }, true);
+  }
+</script>
 <script>
 {
   // ===== 모델 교체 위치 =====
