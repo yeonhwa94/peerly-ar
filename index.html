@@ -230,6 +230,10 @@ footer p{margin:4px 0}
     else if (android && /SamsungBrowser|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua))
       href = 'intent://' + page.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
     if (href) {
+      // 이런 브라우저에서는 AR 버튼을 눌러도 바로 Chrome(아이폰은 Safari 쪽 안내)으로 넘김
+      const arb = document.getElementById('arbtn');
+      arb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); location.href = href; }, true);
+      arb.textContent = android ? 'Chrome에서 놓아보기' : '기본 브라우저에서 놓아보기';
       oc.href = href;
       if (!android) oc.firstChild.textContent = 'Safari로 열기';
       oc.classList.add('show');
